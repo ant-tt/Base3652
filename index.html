@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Base3️⃣6️⃣5️⃣2️⃣ Encoder / Decoder — Emoji Rain Edition</title>
+
+    <style>
+        /* --------------------------------------------------
+           GLOBAL BASE + BACKGROUND
+        -------------------------------------------------- */
+        html, body {
+            height: 100%;
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: #000;
+            color: #eee;
+            overflow: hidden;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1b1b1d, #0f2c4c, #240046, #2d0063, #00393f);
+            background-size: 400% 400%;
+            animation: bgAnimation 22s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        /* Soft glowing radial overlay */
+        body::before {
+            content: "";
+            position: fixed;
+            top: -25%;
+            left: -25%;
+            width: 150%;
+            height: 150%;
+            background: radial-gradient(
+                    circle at center,
+                    rgba(0,255,255,0.18) 0%,
+                    rgba(0,0,0,0) 65%
+            );
+            mix-blend-mode: screen;
+            animation: glowPulse 14s ease-in-out infinite;
+            z-index: -2;
+        }
+
+        @keyframes bgAnimation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes glowPulse {
+            0% { opacity: 0.15; transform: scale(1); }
+            50% { opacity: 0.30; transform: scale(1.25); }
+            100% { opacity: 0.15; transform: scale(1); }
+        }
+
+        /* --------------------------------------------------
+           MAIN CONTENT WRAPPER
+        -------------------------------------------------- */
+        .content {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            z-index: 1;
+        }
+
+        h1 {
+            grid-column: span 2;
+            text-align: center;
+            font-size: 2.8rem;
+            margin: 10px 0 20px;
+            text-shadow: 0 0 25px rgba(0,255,255,0.7);
+            letter-spacing: 1px;
+        }
+
+        /* --------------------------------------------------
+           PANELS
+        -------------------------------------------------- */
+        .panel {
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.18);
+            backdrop-filter: blur(14px);
+            padding: 22px;
+            border-radius: 18px;
+            box-shadow: 0 0 25px rgba(0,0,0,0.55);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            font-size: 1.35rem;
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 12px rgba(0,255,255,0.4);
+        }
+
+        /* --------------------------------------------------
+           TEXTAREAS
+        -------------------------------------------------- */
+        textarea {
+            min-height: 170px;
+            background: rgba(0,0,0,0.25);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 12px;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1rem;
+            resize: vertical;
+            outline: none;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.4);
+        }
+
+        textarea:focus {
+            border-color: #00eaff;
+            box-shadow: 0 0 12px #00eaff;
+        }
+
+        /* --------------------------------------------------
+           BUTTONS
+        -------------------------------------------------- */
+        button {
+            background: linear-gradient(90deg, #0078ff, #00eaff);
+            border: none;
+            padding: 12px 24px;
+            font-weight: bold;
+            font-size: 1.05rem;
+            color: #000;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px) scale(1.04);
+            box-shadow: 0 0 18px #00eaff;
+        }
+
+        /* Toggle switch */
+        .modeToggle {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        /* Switch styling */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 28px;
+        }
+
+        .switch input { display: none; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0;
+            right: 0; bottom: 0;
+            background: #444;
+            transition: 0.3s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background: #00d6ff;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        /* Textarea padding fix */
+        #input {
+            padding-right: 16px !important;
+        }
+
+        /* --------------------------------------------------
+           PREVIEW BOX
+        -------------------------------------------------- */
+        #preview {
+            background: rgba(255,255,255,0.09);
+            padding: 15px;
+            border-radius: 10px;
+            min-height: 170px;
+            max-height: 170px;
+            font-size: 2rem;
+            line-height: 2.3rem;
+            overflow-y: scroll;
+            word-break: break-word;
+            box-shadow: inset 0 0 18px rgba(0,0,0,0.45);
+        }
+
+        /* --------------------------------------------------
+           STATS BOX
+        -------------------------------------------------- */
+        #stats {
+            background: rgba(0,0,0,0.32);
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.15);
+            font-size: 0.95rem;
+            line-height: 1.5rem;
+            box-shadow: inset 0 0 14px rgba(0,0,0,0.45);
+        }
+
+        /* --------------------------------------------------
+           EMOJI RAIN CANVAS
+        -------------------------------------------------- */
+        #emojiRain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #copyBtn {
+            background: linear-gradient(90deg, #00eaff, #00ffa6);
+            margin-top: 8px;
+            width: 100%;
+            text-align: center;
+        }
+
+        #copyBtn.copied {
+            background: #00ff88 !important;
+            box-shadow: 0 0 15px #00ff88;
+        }
+    </style>
+</head>
+
+<body>
+
+<canvas id="emojiRain"></canvas>
+
+<div class="content">
+
+    <h1>Base3️⃣6️⃣5️⃣2️⃣ Encoder / Decoder</h1>
+
+    <div class="panel">
+        <div>
+            Base3️⃣6️⃣5️⃣2️⃣ is an experimental encoding system that converts ordinary text into a sequence of emojis.
+            It works similarly to Base64, but instead of using 64 ASCII characters, it uses 3,652 unique emoji symbols, allowing more data to be packed into fewer characters.
+            You can flip between Encode and Decode to see how text transforms in real time.
+        </div>
+
+        <h2>Input</h2>
+
+        <!-- MODE TOGGLE -->
+        <div class="modeToggle">
+            <label class="switch">
+                <input type="checkbox" id="modeSwitch">
+                <span class="slider"></span>
+            </label>
+            <div id="modeLabel">Mode: Encode</div>
+        </div>
+
+        <textarea id="input" placeholder="Type text here…"></textarea>
+
+        <h2>Output</h2>
+        <button id="copyBtn">Copy to Clipboard</button>
+        <div id="preview">Start typing…</div>
+
+        <h2>Stats</h2>
+        <div id="stats">
+            Bytes In: 0<br>
+            Bytes Out: 0<br>
+            Symbols: 0<br>
+            Ratio: 0%
+        </div>
+    </div>
+    <audio id="screamSound" src="assets/scream.mp3" preload="auto"></audio>
+    <audio id="collisionSound" src="assets/notification.mp3" preload="auto"></audio>
+</div>
+
+<script type="module">
+    import { encode, decode, alphabet } from "./base3652.js";
+    import { startEmojiRain } from "./rain.js";
+
+    const input = document.getElementById("input");
+    const preview = document.getElementById("preview");
+    const stats = document.getElementById("stats");
+    const modeSwitch = document.getElementById("modeSwitch");
+    const modeLabel = document.getElementById("modeLabel");
+
+    /* Determine current mode */
+    function currentMode() {
+        return modeSwitch.checked ? "decode" : "encode";
+    }
+
+    modeSwitch.addEventListener("change", () => {
+        modeLabel.textContent = "Mode: " + (currentMode() === "encode" ? "Encode" : "Decode");
+        updatePreview();
+    });
+
+    /* Live Preview + Stats */
+    function updatePreview() {
+        const text = input.value.trim();
+
+        if (text === "") {
+            preview.textContent = "Start typing…";
+            stats.innerHTML = `
+            Bytes In: 0<br>
+            Bytes Out: 0<br>
+            Symbols: 0<br>
+            Ratio: 0%
+        `;
+            return;
+        }
+
+        try {
+            const mode = currentMode();
+            const transformed = mode === "encode" ? encode(text) : decode(text);
+            preview.textContent = transformed;
+
+            const inBytes = new TextEncoder().encode(text).length;
+            const outBytes = new TextEncoder().encode(transformed).length;
+
+            stats.innerHTML = `
+            Bytes In: ${inBytes}<br>
+            Bytes Out: ${outBytes}<br>
+            Symbols: ${transformed.length}<br>
+            Ratio: ${(outBytes / inBytes * 100).toFixed(1)}%
+        `;
+        } catch (err) {
+            preview.textContent = "⚠️ Error: " + err.message;
+        }
+    }
+
+    input.addEventListener("input", updatePreview);
+    startEmojiRain({ canvasId: "emojiRain", alphabet });
+
+    const copyBtn = document.getElementById("copyBtn");
+
+    copyBtn.addEventListener("click", async () => {
+        const text = preview.textContent.trim();
+        if (!text || text === "Start typing…") return;
+
+        try {
+            await navigator.clipboard.writeText(text);
+
+            copyBtn.classList.add("copied");
+            copyBtn.textContent = "Copied!";
+
+            setTimeout(() => {
+                copyBtn.classList.remove("copied");
+                copyBtn.textContent = "Copy to Clipboard";
+            }, 900);
+
+        } catch (err) {
+            copyBtn.textContent = "Failed";
+            setTimeout(() => (copyBtn.textContent = "Copy to Clipboard"), 1200);
+        }
+    });
+
+</script>
+
+</body>
+</html>
